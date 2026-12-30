@@ -317,10 +317,23 @@ function createPedestrian(x, z, axis, direction, segmentStart, segmentEnd, pace,
     person.add(leg);
     legs.push(leg);
   }
+  const arms = [];
+  for (const side of [-1, 1]) {
+    const arm = new THREE.Group();
+    arm.position.set(side * 0.27, 1.43, 0);
+    const upper = new THREE.Mesh(new THREE.CapsuleGeometry(0.065, 0.34, 3, 7), outfit);
+    upper.position.y = -0.19;
+    arm.add(upper);
+    const hand = new THREE.Mesh(new THREE.SphereGeometry(0.075, 8, 7), headMaterial);
+    hand.position.y = -0.43;
+    arm.add(hand);
+    person.add(arm);
+    arms.push(arm);
+  }
   person.position.set(x, 0, z);
   scene.add(person);
-  return { group: person, axis, direction, segmentStart, segmentEnd,
-    progress: segmentStart + Math.random() * (segmentEnd - segmentStart), pace, legs, phase: Math.random() * 6.28 };
+  return { group: person, torso, head, axis, direction, segmentStart, segmentEnd,
+    progress: segmentStart + Math.random() * (segmentEnd - segmentStart), pace, legs, arms, phase: Math.random() * 6.28 };
 }
 
 const pedestrians = [];
@@ -401,9 +414,17 @@ function updateCityLife(dt) {
     walker.group.rotation.y = walker.axis === 'x'
       ? (walker.direction > 0 ? -Math.PI / 2 : Math.PI / 2)
       : (walker.direction > 0 ? Math.PI : 0);
-    const stride = Math.sin(trafficClock * 6 * walker.pace + walker.phase) * 0.42;
+    const gaitPhase = trafficClock * 6 * walker.pace + walker.phase;
+    const stride = Math.sin(gaitPhase) * 0.42;
     walker.legs[0].rotation.x = stride;
     walker.legs[1].rotation.x = -stride;
+    walker.arms[0].rotation.x = -stride * 0.72 - 0.08;
+    walker.arms[1].rotation.x = stride * 0.72 - 0.08;
+    walker.arms[0].rotation.z = -0.06;
+    walker.arms[1].rotation.z = 0.06;
+    const bodyBob = Math.abs(Math.sin(gaitPhase * 2)) * 0.035;
+    walker.torso.position.y = 1.12 + bodyBob;
+    walker.head.position.y = 1.62 + bodyBob * 0.7;
   }
 }
 
@@ -899,16 +920,29 @@ function update(dt) {
     rightLeg.lower.rotation.x = Math.max(0, stride) * 0.7;
     leftArm.upper.rotation.x = -stride * 0.48;
     rightArm.upper.rotation.x = stride * 0.48;
-    leftArm.lower.rotation.x = -0.12;
-    rightArm.lower.rotation.x = -0.12;
+    leftArm.lower.rotation.x = -0.12 + Math.max(0, stride) * 0.18;
+    rightArm.lower.rotation.x = -0.12 + Math.max(0, -stride) * 0.18;
+    const airborne = !grounded;
     const bob = moving && grounded ? Math.abs(stride) * 0.045 : 0;
-    torso.position.y = 1.38 + bob;
-    head.position.y = 1.98 + bob;
+    torso.position.y = 1.38 + bob + (airborne ? 0.035 : 0);
+    head.position.y = 1.98 + bob * 0.8;
+    if (airborne) {
+      leftArm.upper.rotation.x = -0.72;
+      rightArm.upper.rotation.x = -0.72;
+      leftLeg.upper.rotation.x = 0.22;
+      rightLeg.upper.rotation.x = -0.22;
+      leftLeg.lower.rotation.x = 0.38;
+      rightLeg.lower.rotation.x = 0.38;
+    }
   }
 
   if (mixer) {
     mixer.update(dt);
     chooseAction(moving ? (sprinting ? ['run', 'walk', 'idle'] : ['walk', 'run', 'idle']) : ['idle', 'walk']);
+    if (actions.walk) actions.walk.timeScale = THREE.MathUtils.damp(
+      actions.walk.timeScale, sprinting ? 1.12 : 0.88, 5, dt);
+    if (actions.run) actions.run.timeScale = THREE.MathUtils.damp(
+      actions.run.timeScale, sprinting ? 1.08 : 0.92, 5, dt);
   }
 
   coords.textContent = 'X ' + Math.round(player.position.x) + '  ·  Z ' + Math.round(player.position.z);
