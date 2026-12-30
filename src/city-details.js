@@ -46,6 +46,7 @@ export function createCityDetails({ scene }) {
   };
   const animatedLamps = [];
   const disposable = [];
+  const locations = [];
 
   function addBox(parent, x, y, z, w, h, d, material, cast = true) {
     const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
@@ -144,6 +145,7 @@ export function createCityDetails({ scene }) {
     addBox(shop, 0, 0.68, -0.25, 1.6, 0.9, 0.42, shared.yellow);
     addBox(shop, 0, 0.22, 0.56, 9.6, 0.22, 1.12, shared.concrete);
     root.add(shop);
+    locations.push({ name: title, position: new THREE.Vector3(x, 0, z) });
     return shop;
   }
 
@@ -180,6 +182,7 @@ export function createCityDetails({ scene }) {
     disposable.push(fascia);
     addBox(station, 0, 0.12, 0, 14.5, 0.18, 10.2, shared.concrete, false);
     root.add(station);
+    locations.push({ name: 'CITY SERVICE STOP', position: new THREE.Vector3(x, 0, z) });
   }
   // A decorative service-stop landmark; it is scenery, not a fuel-use mechanic.
   addServiceStation(24, 55);
@@ -235,5 +238,18 @@ export function createCityDetails({ scene }) {
     }
   }
 
-  return { update, dispose };
+  function getNearby(position, maxDistance = 6) {
+    let nearest = null;
+    let nearestDistance = maxDistance;
+    for (const location of locations) {
+      const distance = position.distanceTo(location.position);
+      if (distance < nearestDistance) {
+        nearest = location;
+        nearestDistance = distance;
+      }
+    }
+    return nearest;
+  }
+
+  return { update, dispose, getNearby };
 }

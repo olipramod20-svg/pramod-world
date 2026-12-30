@@ -905,6 +905,11 @@ function interact() {
       return;
     }
   }
+  const landmark = cityDetails.getNearby(player.position);
+  if (landmark) {
+    showToast('LOCATION EXPLORED  ·  ' + landmark.name);
+    return;
+  }
   showToast('NO INTERACTION NEARBY');
 }
 
@@ -984,9 +989,12 @@ function update(dt) {
   coords.textContent = 'X ' + Math.round(player.position.x) + '  ·  Z ' + Math.round(player.position.z);
   const distance = player.position.distanceTo(interactionPoint);
   const carNearby = player.position.distanceTo(vehicle.group.position) < 5.2;
-  document.querySelector('#interact-hint').classList.toggle('shown', !driving && (distance < 3.4 || carNearby));
+  const nearbyLandmark = cityDetails.getNearby(player.position);
+  document.querySelector('#interact-hint').classList.toggle('shown', !driving && (distance < 3.4 || carNearby || nearbyLandmark));
   document.querySelector('#interact-hint').innerHTML = carNearby && !driving
-    ? 'PRESS <kbd>E</kbd> TO ENTER VEHICLE' : 'PRESS <kbd>E</kbd> TO EXPLORE LOCATION';
+    ? 'PRESS <kbd>E</kbd> TO ENTER VEHICLE'
+    : nearbyLandmark ? 'PRESS <kbd>E</kbd> TO EXPLORE ' + nearbyLandmark.name
+      : 'PRESS <kbd>E</kbd> TO EXPLORE LOCATION';
 
   lookDirection.set(-Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), -Math.cos(yaw) * Math.cos(pitch));
   target.copy(player.position).add(new THREE.Vector3(0, 1.45, 0));
