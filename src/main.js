@@ -44,11 +44,11 @@ function makeSurfaceTexture(base, fleck, repeatX, repeatY, density = 1800) {
   ctx.fillStyle = base;
   ctx.fillRect(0, 0, 256, 256);
   for (let i = 0; i < density; i++) {
-    const alpha = 0.035 + random() * 0.13;
+    const alpha = 0.035 + Math.random() * 0.13;
     ctx.fillStyle = fleck;
     ctx.globalAlpha = alpha;
-    const size = 1 + random() * 3;
-    ctx.fillRect(random() * 256, random() * 256, size, size);
+    const size = 1 + Math.random() * 3;
+    ctx.fillRect(Math.random() * 256, Math.random() * 256, size, size);
   }
   ctx.globalAlpha = 1;
   const texture = new THREE.CanvasTexture(canvas);
