@@ -1,1 +1,66 @@
-@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=DM+Mono:wght@400;500&family=Manrope:wght@400;600;700;800&display=swap');*{box-sizing:border-box}html,body,#game-root{width:100%;height:100%;margin:0;overflow:hidden}body{background:#080d17;color:#f4f7f8;font-family:Manrope,system-ui,sans-serif}canvas{display:block;width:100%;height:100%}.topbar{position:absolute;z-index:2;top:0;left:0;right:0;height:84px;padding:0 4vw;display:flex;align-items:center;justify-content:space-between;background:linear-gradient(#07101dcc,transparent);pointer-events:none}.brand strong{display:block;font:800 19px 'Barlow Condensed';letter-spacing:3px}.brand small,.status,.mission small,.bottom small,.bottom p,.keys,.prompt{font-family:'DM Mono',monospace;letter-spacing:1.3px}.brand small{font-size:9px;color:#aebdc5}.status{font-size:10px;color:#c4d2d8}.status:first-letter{color:#8de0b2}.mission{position:absolute;top:115px;left:4vw;width:285px;padding:18px 20px;background:#09131dcc;border-left:2px solid #c8a66d;backdrop-filter:blur(12px)}.mission small{font-size:9px;color:#d0b17d}.mission h1{font:700 27px 'Barlow Condensed';margin:9px 0 4px}.mission p{font-size:11px;color:#bdc8ce;margin:0;line-height:1.6}.bottom{position:absolute;left:4vw;right:4vw;bottom:28px;display:flex;align-items:end;justify-content:space-between;text-shadow:0 2px 12px #000}.bottom small{font-size:9px;color:#e0c18d}.bottom p{font-size:11px;color:#c2cdd2}.keys{font-size:9px;color:#d4dde1}kbd{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 5px;background:#09131dcc;border:1px solid #ffffff45;border-radius:3px;color:white}.prompt{position:absolute;bottom:12%;left:50%;transform:translateX(-50%);padding:10px 15px;background:#07111ddd;border:1px solid #ffffff44;font-size:10px;white-space:nowrap;pointer-events:none;transition:opacity .2s}.prompt.hidden{opacity:0}.loading{position:absolute;z-index:5;inset:0;display:grid;place-content:center;justify-items:center;background:#09111b;transition:opacity .6s,visibility .6s}.loading b{font:800 48px 'Barlow Condensed';color:#d6b77f;letter-spacing:5px}.loading p{font:10px 'DM Mono';letter-spacing:3px;color:#bdc8ce}.loading.done{opacity:0;visibility:hidden}@media(max-width:700px){.topbar,.bottom{padding-left:20px;padding-right:20px}.mission{left:20px;top:95px;width:250px}.keys{max-width:160px;text-align:right;line-height:2}.bottom{left:0;right:0;bottom:16px}}
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=DM+Mono:wght@400;500&family=Manrope:wght@400;600;700;800&display=swap');
+
+* { box-sizing: border-box; }
+html, body, #game-root { width: 100%; height: 100%; margin: 0; overflow: hidden; }
+body { background: #080d17; color: #f4f7f8; font-family: Manrope, system-ui, sans-serif; }
+canvas { display: block; width: 100%; height: 100%; }
+.topbar {
+  position: absolute; z-index: 2; top: 0; left: 0; right: 0; height: 84px;
+  padding: 0 4vw; display: flex; align-items: center; justify-content: space-between;
+  background: linear-gradient(#07101dcc, transparent); pointer-events: none;
+}
+.brand strong { display: block; font: 800 19px 'Barlow Condensed'; letter-spacing: 3px; }
+.brand small, .status, .mission small, .bottom small, .bottom p, .keys, .prompt, .interact-hint, .toast {
+  font-family: 'DM Mono', monospace; letter-spacing: 1.3px;
+}
+.brand small { font-size: 9px; color: #aebdc5; }
+.status { font-size: 10px; color: #c4d2d8; }
+.status:first-letter { color: #8de0b2; }
+.mission {
+  position: absolute; top: 115px; left: 4vw; width: 285px; padding: 18px 20px;
+  background: #09131dcc; border-left: 2px solid #c8a66d; backdrop-filter: blur(12px);
+}
+.mission small { font-size: 9px; color: #d0b17d; }
+.mission h1 { font: 700 27px 'Barlow Condensed'; margin: 9px 0 4px; }
+.mission p { font-size: 11px; color: #bdc8ce; margin: 0; line-height: 1.6; }
+.bottom {
+  position: absolute; left: 4vw; right: 4vw; bottom: 28px; display: flex;
+  align-items: end; justify-content: space-between; text-shadow: 0 2px 12px #000;
+}
+.bottom small { font-size: 9px; color: #e0c18d; }
+.bottom p { font-size: 11px; color: #c2cdd2; }
+.keys { font-size: 9px; color: #d4dde1; }
+kbd {
+  display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 5px;
+  background: #09131dcc; border: 1px solid #ffffff45; border-radius: 3px; color: white;
+}
+.prompt, .interact-hint {
+  position: absolute; left: 50%; transform: translateX(-50%); padding: 10px 15px;
+  background: #07111ddd; border: 1px solid #ffffff44; font-size: 10px; white-space: nowrap;
+  pointer-events: none; transition: opacity .2s;
+}
+.prompt { bottom: 12%; }
+.prompt.hidden { opacity: 0; }
+.interact-hint { bottom: calc(12% + 48px); opacity: 0; }
+.interact-hint.shown { opacity: 1; }
+.toast {
+  position: absolute; top: 22%; left: 50%; transform: translate(-50%, -8px);
+  padding: 13px 18px; color: #f1d6a4; background: #09131de8;
+  border: 1px solid #d0b17d66; font-size: 10px; opacity: 0; transition: opacity .2s, transform .2s;
+  pointer-events: none; text-align: center;
+}
+.toast.visible { opacity: 1; transform: translate(-50%, 0); }
+.loading {
+  position: absolute; z-index: 5; inset: 0; display: grid; place-content: center;
+  justify-items: center; background: #09111b; transition: opacity .6s, visibility .6s;
+}
+.loading b { font: 800 48px 'Barlow Condensed'; color: #d6b77f; letter-spacing: 5px; }
+.loading p { font: 10px 'DM Mono'; letter-spacing: 3px; color: #bdc8ce; }
+.loading.done { opacity: 0; visibility: hidden; }
+@media (max-width: 700px) {
+  .topbar { padding: 0 20px; }
+  .mission { left: 20px; top: 95px; width: 250px; }
+  .bottom { left: 20px; right: 20px; bottom: 16px; }
+  .keys { max-width: 180px; text-align: right; line-height: 2.2; }
+  .interact-hint { bottom: 22%; }
+}

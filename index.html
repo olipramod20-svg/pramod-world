@@ -1,1 +1,44 @@
-<!doctype html><html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/><title>PRAMOD WORLD — Open World</title></head><body><div id="game-root"><div id="loading" class="loading"><b>PW</b><p>BUILDING THE CITY</p></div><header class="topbar"><div class="brand"><strong>PRAMOD WORLD</strong><small>OPEN WORLD // PHASE 01</small></div><div class="status">● CITY SYSTEMS ONLINE</div></header><section class="mission"><small>CURRENT OBJECTIVE</small><h1>Explore the city</h1><p>Walk the streets and discover your new world.</p></section><div class="bottom"><div><small>DOWNTOWN DISTRICT</small><p id="coords">X 000 · Z 000</p></div><div class="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> MOVE　 <kbd>SHIFT</kbd> SPRINT　 <kbd>MOUSE</kbd> LOOK</div></div><div id="prompt" class="prompt">CLICK TO CAPTURE MOUSE</div></div><script type="module" src="/src/main.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#09111b" />
+    <meta name="description" content="Explore the city in Pramod World, a browser-based 3D open-world game." />
+    <title>PRAMOD WORLD — Open World</title>
+  </head>
+  <body>
+    <div id="game-root">
+      <div id="loading" class="loading">
+        <b>PW</b>
+        <p>LOADING CHARACTER SYSTEMS</p>
+      </div>
+      <header class="topbar">
+        <div class="brand">
+          <strong>PRAMOD WORLD</strong>
+          <small>OPEN WORLD // PHASE 02</small>
+        </div>
+        <div class="status">● PLAYER SYSTEMS ONLINE</div>
+      </header>
+      <section class="mission">
+        <small>CURRENT OBJECTIVE</small>
+        <h1>Explore the city</h1>
+        <p id="objective-copy">Find the street information point and discover your first location.</p>
+      </section>
+      <div class="bottom">
+        <div>
+          <small>DOWNTOWN DISTRICT</small>
+          <p id="coords">X 000 · Z 000</p>
+        </div>
+        <div class="keys">
+          <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> MOVE　
+          <kbd>SHIFT</kbd> SPRINT　 <kbd>SPACE</kbd> JUMP　 <kbd>E</kbd> INTERACT
+        </div>
+      </div>
+      <div id="prompt" class="prompt">CLICK TO CAPTURE MOUSE · ESC TO RELEASE</div>
+      <div id="interact-hint" class="interact-hint">PRESS <kbd>E</kbd> TO EXPLORE LOCATION</div>
+      <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
