@@ -3,6 +3,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { createWorldExperience } from './world-experience.js';
 import { createWorldDetails } from './world-details.js';
 import { createRainImpacts } from './rain-impacts.js';
+import { createCharacterSystems, tuneRiggedCharacter } from './character-systems.js';
 import './styles/main.css';
 
 const root = document.querySelector('#game-root');
@@ -603,6 +604,7 @@ loader.load(characterModelUrl, gltf => {
       node.receiveShadow = true;
     }
   });
+  tuneRiggedCharacter(model);
   fallback.visible = false;
   player.add(model);
   mixer = new THREE.AnimationMixer(model);
@@ -686,6 +688,7 @@ const worldExperience = createWorldExperience({
 });
 const worldDetails = createWorldDetails({ scene, player, vehicle });
 const rainImpacts = createRainImpacts({ scene });
+const characterSystems = createCharacterSystems({ scene });
 
 
 
@@ -928,6 +931,7 @@ function update(dt) {
   const environmentState = worldExperience.getState();
   worldDetails.update(dt, environmentState);
   rainImpacts.update(dt, environmentState, player.visible ? player.position : vehicle.group.position);
+  characterSystems.update(dt, environmentState, player.position);
   worldClockElapsed += dt;
   if (worldClockElapsed >= 1) {
     worldClockElapsed = 0;

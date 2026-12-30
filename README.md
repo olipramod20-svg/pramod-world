@@ -44,5 +44,6 @@ Traffic and pedestrians are lightweight procedural game entities, not a real-wor
 - Phase 04: traffic, pedestrians, signals, and city ambience.
 - Phase 05: missions, map, progression, and saves. (Implemented)
 - Phase 06: dynamic sky, time, weather, lighting, ambience, quality controls, environmental life, and rain-impact effects. (In progress)
+- Character and geometry upgrade: simulated cloth banners, procedural street furniture, and physically based rigged-character material tuning.
 
 Original game prototype; no GTA assets or trademarks are used.
