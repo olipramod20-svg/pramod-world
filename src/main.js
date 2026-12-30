@@ -983,6 +983,8 @@ updateMissionHud();
 updateMiniMap();
 setTimeout(() => loading.classList.add('done'), 700);
 window.addEventListener('beforeunload', () => {
+  characterSystems.dispose();
+  rainImpacts.dispose();
   worldDetails.dispose();
   worldExperience.dispose();
 });
