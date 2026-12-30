@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { createWorldExperience } from './world-experience.js';
+import { createWorldDetails } from './world-details.js';
 import './styles/main.css';
 
 const root = document.querySelector('#game-root');
@@ -673,6 +674,18 @@ function showToast(message) {
   toastTimer = 2.8;
 }
 
+const worldExperience = createWorldExperience({
+  scene,
+  renderer,
+  sun,
+  hemisphere,
+  player,
+  vehicle,
+  toast: showToast
+});
+const worldDetails = createWorldDetails({ scene, player, vehicle });
+
+
 
 const missionStops = [
   { name: 'RIVERSIDE PROMENADE', x: 47, z: 0, detail: 'Visit the riverside promenade.' },
@@ -910,6 +923,7 @@ function update(dt) {
   updateDust(dt);
   updateCityLife(dt);
   worldExperience.update(dt);
+  worldDetails.update(dt, worldExperience.getState());
   worldClockElapsed += dt;
   if (worldClockElapsed >= 1) {
     worldClockElapsed = 0;
@@ -959,6 +973,10 @@ audioToggle.addEventListener('click', () => {
 updateMissionHud();
 updateMiniMap();
 setTimeout(() => loading.classList.add('done'), 700);
+window.addEventListener('beforeunload', () => {
+  worldDetails.dispose();
+  worldExperience.dispose();
+});
 window.addEventListener('resize', () => {
   camera.aspect = innerWidth / innerHeight;
   camera.updateProjectionMatrix();
