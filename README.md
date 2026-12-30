@@ -1,5 +1,15 @@
 # PRAMOD WORLD
 
+## Phase 11 — City transportation and mobility
+
+- Adds a small scheduled-feeling city bus fleet with distinct liveries, route destination boards, animated wheels, and smooth stop dwell behavior.
+- Buses follow authored urban loop routes, slow near stops, pause for passenger boarding ambience, and resume without requiring player input.
+- Adds marked parking courts, accessible curb ramps, bay separators, and a depot-style bus layover area as explorable scenery.
+- Adds route-stop signage and a live transit status readout in the scene; this is a fictional game system, not real-world transit guidance.
+- Keeps the existing city traffic and player vehicle systems intact.
+
+# PRAMOD WORLD
+
 ## Phase 10 — Interactive city attractions
 
 - Adds a central fountain plaza with animated water jets and droplets.
