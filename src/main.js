@@ -190,6 +190,7 @@ function buildVehicle() {
   const windowMat = new THREE.MeshStandardMaterial({ color: 0x172d3b, metalness: 0.55, roughness: 0.18 });
   const lamp = new THREE.MeshStandardMaterial({ color: 0xffe5a8, emissive: 0xffc56b, emissiveIntensity: 1.6 });
   const tailLamp = new THREE.MeshStandardMaterial({ color: 0x9c1d20, emissive: 0x7d1118, emissiveIntensity: 1.1 });
+  const brakeLamp = new THREE.MeshStandardMaterial({ color: 0xff4545, emissive: 0xff1616, emissiveIntensity: 0.18 });
   boxAt(car, 0, 0.78, 0, 2.12, 0.78, 4.25, paint);
   boxAt(car, 0, 1.36, -0.22, 1.78, 0.78, 2.05, paint);
   boxAt(car, 0, 1.4, -0.22, 1.62, 0.56, 1.92, windowMat, false);
@@ -197,18 +198,28 @@ function buildVehicle() {
   boxAt(car, 0, 1.36, 0.84, 1.72, 0.68, 0.055, windowMat, false);
   boxAt(car, 0, 0.48, -2.13, 1.9, 0.25, 0.12, trim);
   boxAt(car, 0, 0.48, 2.13, 1.9, 0.25, 0.12, trim);
+  boxAt(car, 0, 0.62, -2.17, 1.25, 0.24, 0.12, trim, false);
+  boxAt(car, 0, 1.02, 2.17, 1.15, 0.08, 0.06, brakeLamp, false);
+  boxAt(car, 0, 0.52, -2.19, 1.28, 0.18, 0.08, trim, false);
+  const brakeLamps = [];
   for (const side of [-1, 1]) {
     boxAt(car, side * 0.76, 1.85, -0.2, 0.08, 0.08, 2.05, trim, false);
     boxAt(car, side * 0.78, 0.98, -2.16, 0.34, 0.23, 0.08, lamp, false);
-    boxAt(car, side * 0.78, 0.98, 2.16, 0.34, 0.23, 0.08, tailLamp, false);
+    const rearLamp = boxAt(car, side * 0.78, 0.98, 2.16, 0.34, 0.23, 0.08, tailLamp, false);
+    const brakeLens = boxAt(car, side * 0.78, 0.98, 2.205, 0.29, 0.13, 0.035, brakeLamp, false);
+    brakeLamps.push(brakeLens);
+    const mirror = boxAt(car, side * 1.03, 1.37, -0.78, 0.22, 0.16, 0.26, trim, false);
+    mirror.rotation.z = side * -0.12;
   }
   const wheels = [];
+  const wheelPivots = [];
   const frontWheels = [];
   for (const x of [-1.08, 1.08]) {
     for (const z of [-1.36, 1.36]) {
       const pivot = new THREE.Group();
       pivot.position.set(x, 0.43, z);
       car.add(pivot);
+      wheelPivots.push({ pivot, front: z < 0, side: Math.sign(x) });
       const tyre = new THREE.Mesh(new THREE.CylinderGeometry(0.43, 0.43, 0.27, 20), trim);
       tyre.rotation.z = Math.PI / 2;
       tyre.castShadow = true;
@@ -225,7 +236,8 @@ function buildVehicle() {
   car.add(headGlow);
   car.position.set(0, 0, 4.2);
   scene.add(car);
-  return { group: car, wheels, frontWheels };
+  return { group: car, wheels, frontWheels, wheelPivots, brakeLamps,
+    suspensionY: 0, suspensionVelocity: 0, bodyRoll: 0, bodyPitch: 0 };
 }
 const vehicle = buildVehicle();
 
@@ -502,6 +514,7 @@ function updateVehicle(dt) {
   const steerInput = (keys.has('KeyA') ? 1 : 0) - (keys.has('KeyD') ? 1 : 0);
   const boost = keys.has('ShiftLeft') || keys.has('ShiftRight');
   const handbrake = keys.has('Space');
+  const braking = forwardInput < 0 || handbrake;
   const maxSpeed = boost ? 38 : 29;
   if (forwardInput > 0) vehicleSpeed = Math.min(maxSpeed, vehicleSpeed + (boost ? 25 : 17) * dt);
   else if (forwardInput < 0) {
@@ -511,9 +524,28 @@ function updateVehicle(dt) {
     vehicleSpeed *= Math.exp(-(handbrake ? 5.5 : 0.75) * dt);
   }
   if (handbrake) vehicleSpeed *= Math.exp(-3.2 * dt);
-  const speedRatio = THREE.MathUtils.clamp(Math.abs(vehicleSpeed) / 8, 0, 1);
+  const speedRatio = THREE.MathUtils.clamp(Math.abs(vehicleSpeed) / 38, 0, 1);
   vehicleSteer = THREE.MathUtils.damp(vehicleSteer, steerInput, 7, dt);
   vehicle.group.rotation.y += vehicleSteer * speedRatio * 1.55 * dt * Math.sign(vehicleSpeed || 1);
+  const lateralLoad = vehicleSteer * speedRatio * Math.sign(vehicleSpeed || 1);
+  vehicle.bodyRoll = THREE.MathUtils.damp(vehicle.bodyRoll, -lateralLoad * 0.075, 5.5, dt);
+  vehicle.bodyPitch = THREE.MathUtils.damp(vehicle.bodyPitch, braking ? 0.045 : forwardInput > 0 ? -0.018 : 0, 4.5, dt);
+  const suspensionTarget = Math.sin(performance.now() * 0.006) * speedRatio * 0.018;
+  vehicle.suspensionVelocity += (suspensionTarget - vehicle.suspensionY) * 34 * dt;
+  vehicle.suspensionVelocity *= Math.exp(-7.5 * dt);
+  vehicle.suspensionY += vehicle.suspensionVelocity * dt;
+  vehicle.group.position.y = vehicle.suspensionY;
+  vehicle.group.rotation.z = vehicle.bodyRoll;
+  vehicle.group.rotation.x = vehicle.bodyPitch;
+  for (const item of vehicle.wheelPivots) {
+    const bump = Math.sin(performance.now() * 0.009 + item.side * 1.7 + (item.front ? 0 : 1.2))
+      * speedRatio * 0.018;
+    item.pivot.position.y = 0.43 + bump - vehicle.suspensionY * 0.45;
+  }
+  for (const lamp of vehicle.brakeLamps) {
+    lamp.material.emissiveIntensity = THREE.MathUtils.damp(
+      lamp.material.emissiveIntensity, braking ? 2.4 : 0.18, 12, dt);
+  }
   const forward = new THREE.Vector3(-Math.sin(vehicle.group.rotation.y), 0, -Math.cos(vehicle.group.rotation.y));
   const nextX = THREE.MathUtils.clamp(vehicle.group.position.x + forward.x * vehicleSpeed * dt, -320, 320);
   const nextZ = THREE.MathUtils.clamp(vehicle.group.position.z + forward.z * vehicleSpeed * dt, -320, 320);
@@ -524,7 +556,10 @@ function updateVehicle(dt) {
     vehicle.group.position.z = nextZ;
   }
   for (const wheel of vehicle.wheels) wheel.rotation.x -= vehicleSpeed * dt / 0.43;
-  for (const wheel of vehicle.frontWheels) wheel.rotation.y = -vehicleSteer * 0.42;
+  for (const wheel of vehicle.frontWheels) {
+    wheel.rotation.y = -vehicleSteer * 0.42;
+    wheel.rotation.z = Math.PI / 2;
+  }
   if (Math.abs(vehicleSpeed) > 8) {
     dustClock += dt;
     if (dustClock > 0.045) { emitDust(); dustClock = 0; }
