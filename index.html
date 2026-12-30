@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#09111b" />
+    <meta name="description" content="Explore the city in Pramod World, a browser-based 3D open-world game." />
+    <title>PRAMOD WORLD — Open World</title>
+  </head>
+  <body>
+    <div id="game-root">
+      <div id="loading" class="loading">
+        <b>PW</b>
+        <p>LOADING WORLD ENVIRONMENT</p>
+      </div>
+      <header class="topbar">
+        <div class="brand">
+          <strong>PRAMOD WORLD</strong>
+          <small>OPEN WORLD // PHASE 06</small>
+        </div>
+        <div class="status">● CITY SIMULATION ONLINE</div>
+      </header>
+      <section class="mission">
+        <small>CURRENT OBJECTIVE</small>
+        <h1 id="mission-title">City discovery tour</h1>
+        <p id="objective-copy">Visit the downtown information stand and press E to begin your first city tour.</p><small id="mission-progress" class="mission-progress">MISSION AVAILABLE</small>
+      </section>
+      <div class="bottom">
+        <div>
+          <small>DOWNTOWN DISTRICT</small>
+          <p id="coords">X 000 · Z 000</p>
+        </div>
+        <div class="keys">
+          <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> MOVE　
+          <kbd>SHIFT</kbd> SPRINT　 <kbd>SPACE</kbd> JUMP　 <kbd>E</kbd> ENTER / EXIT　 <kbd>WASD</kbd> DRIVE
+        </div>
+      </div>
+      <div id="prompt" class="prompt">CLICK TO CAPTURE MOUSE · ESC TO RELEASE</div>
+      <div id="interact-hint" class="interact-hint">PRESS <kbd>E</kbd> TO EXPLORE LOCATION</div>
+      <aside class="progress-hud"><span>CITY CREDITS</span><b>$<strong id="money-value">0000</strong></b><small>AUTO-SAVED</small></aside><section class="map-panel"><small> CITY MAP </small><canvas id="mini-map" width="180" height="180"></canvas><small>YOU · DISCOVERIES · TARGET</small></section><div class="city-life"><span class="city-dot"></span> LIVE TRAFFIC <b>56</b> <i></i> PEDESTRIANS <b>30</b></div>
+      <div id="vehicle-hud" class="vehicle-hud"><small>VEHICLE SPEED</small><strong id="speed-value">000</strong><span>KM/H</span><small class="vehicle-exit">E · EXIT VEHICLE</small></div>
+      <section class="world-panel"><label>WORLD EXPERIENCE</label><div class="world-controls"><select id="weather-select" aria-label="Weather"><option value="clear">Clear</option><option value="cloudy">Cloudy</option><option value="rain">Rain</option><option value="storm">Storm</option><option value="mist">Mist</option></select><select id="quality-select" aria-label="Graphics quality"><option value="low">Low</option><option value="medium">Medium</option><option value="high" selected>High</option></select><button id="audio-toggle" type="button">AMBIENCE: OFF</button></div><small id="world-clock">10:12 · DAY</small></section><div id="toast" class="toast" role="status" aria-live="polite"></div>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
