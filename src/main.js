@@ -760,7 +760,14 @@ const characterSystems = createCharacterSystems({ scene });
 const cityDetails = createCityDetails({ scene });
 const transitSystem = createTransitSystem({ scene });
 const photoTour = createPhotoTour({ scene, renderer, onToast: showToast });
-const achievementSystem = createAchievementSystem({ onToast: showToast });
+const achievementSystem = createAchievementSystem({
+  onToast: showToast,
+  onReward: amount => {
+    money += amount;
+    updateMissionHud();
+    saveProgress();
+  }
+});
 
 
 

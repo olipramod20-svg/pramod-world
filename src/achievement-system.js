@@ -11,7 +11,7 @@ const ACHIEVEMENTS = [
   { id: 'all-rounder', title: 'All-Rounder', detail: 'Unlock five other achievements.', icon: '✧', reward: 125 }
 ];
 
-export function createAchievementSystem({ onToast }) {
+export function createAchievementSystem({ onToast, onReward = () => {} }) {
   const unlocked = new Set();
   let totalReward = 0;
   let toastQueue = [];
@@ -31,6 +31,7 @@ export function createAchievementSystem({ onToast }) {
     if (!achievement || unlocked.has(id)) return false;
     unlocked.add(id);
     totalReward += achievement.reward;
+    onReward(achievement.reward);
     toastQueue.push(achievement);
     showNext();
     return true;
@@ -76,7 +77,11 @@ export function createAchievementSystem({ onToast }) {
   function restore(ids) {
     if (!Array.isArray(ids)) return;
     ids.forEach(id => {
-      if (ACHIEVEMENTS.some(item => item.id === id)) unlocked.add(id);
+      const achievement = ACHIEVEMENTS.find(item => item.id === id);
+      if (achievement && !unlocked.has(id)) {
+        unlocked.add(id);
+        totalReward += achievement.reward;
+      }
     });
   }
 
