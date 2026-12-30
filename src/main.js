@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { createWorldExperience } from './world-experience.js';
 import { createWorldDetails } from './world-details.js';
+import { createRainImpacts } from './rain-impacts.js';
 import './styles/main.css';
 
 const root = document.querySelector('#game-root');
@@ -684,6 +685,7 @@ const worldExperience = createWorldExperience({
   toast: showToast
 });
 const worldDetails = createWorldDetails({ scene, player, vehicle });
+const rainImpacts = createRainImpacts({ scene });
 
 
 
@@ -923,7 +925,9 @@ function update(dt) {
   updateDust(dt);
   updateCityLife(dt);
   worldExperience.update(dt);
-  worldDetails.update(dt, worldExperience.getState());
+  const environmentState = worldExperience.getState();
+  worldDetails.update(dt, environmentState);
+  rainImpacts.update(dt, environmentState, player.visible ? player.position : vehicle.group.position);
   worldClockElapsed += dt;
   if (worldClockElapsed >= 1) {
     worldClockElapsed = 0;
