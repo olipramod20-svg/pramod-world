@@ -64,3 +64,19 @@ kbd {
   .keys { max-width: 180px; text-align: right; line-height: 2.2; }
   .interact-hint { bottom: 22%; }
 }
+
+.vehicle-hud {
+  position: absolute; right: 4vw; bottom: 7.5rem; min-width: 142px; padding: 13px 17px;
+  display: flex; align-items: baseline; gap: 7px; background: #07111ddd;
+  border: 1px solid #d0b17d66; opacity: 0; transform: translateY(8px);
+  transition: opacity .2s, transform .2s; pointer-events: none;
+}
+.vehicle-hud.active { opacity: 1; transform: translateY(0); }
+.vehicle-hud small { width: 100%; color: #d0b17d; font: 9px 'DM Mono', monospace; letter-spacing: 1.2px; }
+.vehicle-hud strong { font: 700 36px 'Barlow Condensed'; color: #f3f5f4; line-height: 1; }
+.vehicle-hud span { color: #aebdc5; font: 9px 'DM Mono', monospace; }
+.vehicle-hud .vehicle-exit { flex-basis: 100%; color: #aebdc5; margin-top: 5px; }
+@media (max-width: 700px) {
+  .vehicle-hud { right: 20px; bottom: 7rem; min-width: 120px; }
+  .keys { max-width: 230px; }
+}

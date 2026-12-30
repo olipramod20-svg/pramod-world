@@ -2,16 +2,16 @@
 
 A browser-based 3D open-world prototype built with Three.js and Vite.
 
-## Phase 02 — Character and interaction foundation
+## Phase 03 — Vehicles and environmental polish
 
-- Loads an animated 3D character model and blends idle, walk, and run clips when available.
-- Includes a detailed procedural character fallback if the remote model cannot load.
-- Third-person movement with walk, sprint, jump, and mouse-look.
-- Basic building collision with sliding movement along obstacles.
-- First world interaction point with a location-discovery objective and HUD feedback.
-- Responsive HUD and updated control guide.
+- A drivable sports coupe with a third-person chase camera, steering, acceleration, reverse, braking, and optional sprint boost.
+- Enter and exit the vehicle with E when standing nearby.
+- Speed HUD in kilometres per hour and basic vehicle/building collision.
+- Procedural asphalt, sidewalk, ground, and grass textures generated locally with CanvasTexture.
+- Grass islands around selected street trees, improved surface variation, and soft dust particles emitted while driving.
+- Retains the Phase 02 character, jump, walking, sprinting, interaction point, and building collision.
 
-The optional character model is loaded from the Three.js public example assets at runtime. An internet connection is needed for that model; the game falls back to its built-in animated character if the asset is unavailable.
+The character model remains an optional online asset with a built-in fallback. All new surface textures and vehicle geometry are generated in the game; no external texture pack is required.
 
 ## Run
 
@@ -21,18 +21,18 @@ The optional character model is loaded from the Three.js public example assets a
 
 ## Controls
 
-- W/A/S/D — move
-- Shift — sprint
-- Space — jump
+- W/A/S/D — walk or steer the vehicle
+- Shift — sprint on foot / vehicle boost
+- Space — jump on foot / handbrake in vehicle
 - Mouse — look (click the game first)
-- E — interact when near the information stand
+- E — interact, enter, or exit the vehicle
 - Esc — release the mouse
 
 ## Roadmap
 
 - Phase 01: procedural city and third-person foundation.
 - Phase 02: character, movement, collision, and first interaction.
-- Phase 03: drivable vehicles and driving camera.
+- Phase 03: drivable vehicle and environmental polish.
 - Phase 04: traffic, pedestrians, and city AI.
 - Phase 05: missions, map, progression, and saves.
 - Phase 06: audio, weather, day/night, and performance polish.
