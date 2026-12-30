@@ -100,6 +100,8 @@ for (let gx = -7; gx <= 7; gx++) {
       const depth = 8 + random() * 12;
       const x = cx + (random() - 0.5) * (block - width - 3);
       const z = cz + (random() - 0.5) * (block - depth - 3);
+      // Keep the player spawn and the first discovery point clear of buildings.
+      if (Math.hypot(x, z) < 12 || Math.hypot(x - 9.4, z + 2.8) < 4.5) continue;
       const height = (2 + Math.floor(random() * 13)) * (2.8 + random() * 0.35);
       const building = new THREE.Group();
       building.position.set(x, 0, z);
@@ -262,7 +264,6 @@ const target = new THREE.Vector3();
 const cameraPosition = new THREE.Vector3();
 const lookDirection = new THREE.Vector3();
 const PLAYER_RADIUS = 0.62;
-const PLAYER_HEIGHT = 2.05;
 
 renderer.domElement.addEventListener('click', () => renderer.domElement.requestPointerLock());
 document.addEventListener('pointerlockchange', () => {
