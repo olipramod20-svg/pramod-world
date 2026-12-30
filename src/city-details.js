@@ -45,6 +45,7 @@ export function createCityDetails({ scene }) {
     green: mat(0x486c58, 0.75, 0.04)
   };
   const animatedLamps = [];
+  const fountains = [];
   const disposable = [];
   const locations = [];
 
@@ -187,6 +188,97 @@ export function createCityDetails({ scene }) {
   // A decorative service-stop landmark; it is scenery, not a fuel-use mechanic.
   addServiceStation(24, 55);
 
+
+  function addFountain(x, z) {
+    const plaza = new THREE.Group();
+    plaza.position.set(x, 0, z);
+    const stone = mat(0x788487, 0.72, 0.16);
+    const water = new THREE.MeshStandardMaterial({
+      color: 0x5b9eaa, roughness: 0.22, metalness: 0.32,
+      transparent: true, opacity: 0.82, emissive: 0x12343a, emissiveIntensity: 0.22
+    });
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(5.2, 5.5, 0.48, 32), stone);
+    base.position.y = 0.24;
+    plaza.add(base);
+    const basin = new THREE.Mesh(new THREE.CylinderGeometry(4.8, 4.8, 0.18, 32), water);
+    basin.position.y = 0.52;
+    plaza.add(basin);
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(5.05, 0.22, 10, 36), shared.white);
+    rim.rotation.x = Math.PI / 2;
+    rim.position.y = 0.62;
+    plaza.add(rim);
+    addCylinder(plaza, 0, 1.08, 0, 0.5, 0.78, 1.05, stone, 16);
+    const jet = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.12, 2.4, 10),
+      new THREE.MeshBasicMaterial({ color: 0x9cdae2, transparent: true, opacity: 0.58 }));
+    jet.position.y = 2.45;
+    plaza.add(jet);
+    const droplets = new THREE.Group();
+    for (let i = 0; i < 10; i++) {
+      const drop = new THREE.Mesh(new THREE.SphereGeometry(0.075, 7, 6),
+        new THREE.MeshBasicMaterial({ color: 0xb4e4e9, transparent: true, opacity: 0.72 }));
+      const angle = i / 10 * TAU;
+      drop.position.set(Math.cos(angle) * 1.15, 1.7 + (i % 3) * 0.24, Math.sin(angle) * 1.15);
+      droplets.add(drop);
+    }
+    plaza.add(droplets);
+    addBox(plaza, -7.1, 0.48, -7.1, 2.6, 0.95, 0.32, shared.dark);
+    addBox(plaza, 7.1, 0.48, 7.1, 2.6, 0.95, 0.32, shared.dark);
+    root.add(plaza);
+    fountains.push({ water, jet, droplets, phase: x * 0.02 });
+    locations.push({ name: 'CENTRAL FOUNTAIN PLAZA', position: new THREE.Vector3(x, 0, z) });
+  }
+
+  function addBusStop(x, z, rotation = 0) {
+    const stop = new THREE.Group();
+    stop.position.set(x, 0, z);
+    stop.rotation.y = rotation;
+    const glass = new THREE.MeshStandardMaterial({
+      color: 0x9cbec3, roughness: 0.2, metalness: 0.25, transparent: true, opacity: 0.38
+    });
+    addBox(stop, 0, 2.1, 0, 6.6, 0.22, 2.3, shared.dark);
+    for (const sx of [-3, 3]) {
+      addBox(stop, sx, 1.35, 0, 0.14, 2.7, 2.1, shared.metal);
+      addBox(stop, sx, 1.35, -1.02, 0.14, 2.7, 0.08, glass, false);
+    }
+    addBox(stop, 0, 1.22, -0.98, 5.8, 0.12, 0.12, shared.metal);
+    addBox(stop, 0, 0.62, 0.55, 4.5, 0.16, 0.62, shared.dark);
+    addBox(stop, 0, 0.72, -1.22, 1.35, 1.7, 0.14, shared.green);
+    const texture = makeSignTexture('CITY BUS', 'ROUTE 04  •  DOWNTOWN', '#f0d18a');
+    const board = new THREE.Mesh(new THREE.PlaneGeometry(2.1, 0.78),
+      new THREE.MeshBasicMaterial({ map: texture, side: THREE.DoubleSide }));
+    board.position.set(0, 2.45, 1.18);
+    stop.add(board);
+    disposable.push(board);
+    root.add(stop);
+    locations.push({ name: 'DOWNTOWN BUS STOP', position: new THREE.Vector3(x, 0, z) });
+  }
+
+  function addGarden(x, z) {
+    const garden = new THREE.Group();
+    garden.position.set(x, 0, z);
+    const path = mat(0xb0aa98, 0.94, 0.01);
+    const green = mat(0x365b43, 0.94, 0.01);
+    addBox(garden, 0, 0.13, 0, 24, 0.18, 24, green, false);
+    addBox(garden, 0, 0.24, 0, 3.1, 0.08, 24, path, false);
+    addBox(garden, 0, 0.25, 0, 24, 0.08, 3.1, path, false);
+    for (const [sx, sz] of [[-8,-8],[8,-8],[-8,8],[8,8]]) {
+      addCylinder(garden, sx, 0.55, sz, 0.18, 0.24, 1.1, shared.dark, 8);
+      const crown = new THREE.Mesh(new THREE.IcosahedronGeometry(1.45, 1), green);
+      crown.position.set(sx, 2.05, sz);
+      crown.scale.y = 1.25;
+      crown.castShadow = true;
+      garden.add(crown);
+    }
+    addBox(garden, -5.5, 0.65, 0, 2.5, 0.18, 0.55, shared.yellow);
+    addBox(garden, 5.5, 0.65, 0, 2.5, 0.18, 0.55, shared.yellow);
+    root.add(garden);
+    locations.push({ name: 'RIVERSIDE GARDEN', position: new THREE.Vector3(x, 0, z) });
+  }
+
+  addFountain(94, 47);
+  addBusStop(141, 8.9, Math.PI);
+  addGarden(-47, 94);
+
   function addRoadSign(x, z, text, rotation = 0) {
     const sign = new THREE.Group();
     sign.position.set(x, 0, z);
@@ -218,6 +310,13 @@ export function createCityDetails({ scene }) {
       lamp.light.intensity = night * dimmer * 1.65 * flicker;
       lamp.glow.emissiveIntensity = 0.08 + night * dimmer * 2.2 * flicker;
     }
+    for (const fountain of fountains) {
+      const pulse = 0.5 + 0.5 * Math.sin(state.elapsed * 2.8 + fountain.phase);
+      fountain.jet.scale.y = 0.78 + pulse * 0.34;
+      fountain.jet.material.opacity = 0.42 + pulse * 0.2;
+      fountain.droplets.rotation.y += dt * 0.42;
+      fountain.water.emissiveIntensity = 0.12 + night * 0.18;
+    }
   }
 
   function dispose() {
@@ -238,7 +337,15 @@ export function createCityDetails({ scene }) {
     }
   }
 
-  function getNearby(position, maxDistance = 6) {
+  function getLocations() {
+    return locations.map(location => ({
+      name: location.name,
+      x: location.position.x,
+      z: location.position.z
+    }));
+  }
+
+  function getNearby(position, maxDistance = 7) {
     let nearest = null;
     let nearestDistance = maxDistance;
     for (const location of locations) {
@@ -251,5 +358,5 @@ export function createCityDetails({ scene }) {
     return nearest;
   }
 
-  return { update, dispose, getNearby };
+  return { update, dispose, getNearby, getLocations };
 }

@@ -771,7 +771,8 @@ const missionMarkers = missionStops.map((stop, index) => {
 });
 const discoverySpots = [
   { name: 'DOWNTOWN INFO POINT', x: 9.4, z: -2.8 },
-  ...missionStops
+  ...missionStops,
+  ...cityDetails.getLocations()
 ];
 let missionStage = 0;
 let money = 0;
@@ -907,7 +908,8 @@ function interact() {
   }
   const landmark = cityDetails.getNearby(player.position);
   if (landmark) {
-    showToast('LOCATION EXPLORED  ·  ' + landmark.name);
+    const firstVisit = discoverLocation(landmark);
+    if (!firstVisit) showToast('LOCATION ALREADY DISCOVERED  ·  ' + landmark.name);
     return;
   }
   showToast('NO INTERACTION NEARBY');

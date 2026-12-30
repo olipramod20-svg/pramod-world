@@ -1,5 +1,14 @@
 # PRAMOD WORLD
 
+## Phase 10 — Interactive city attractions
+
+- Adds a central fountain plaza with animated water jets and droplets.
+- Adds a glass-roofed downtown bus shelter with a route information board.
+- Adds a landscaped garden with paths, trees, and seating.
+- Makes new attractions discoverable with the E interaction and awards the existing 50-credit first-discovery reward.
+- Saves attraction discoveries with the existing browser progress save.
+
+
 ## Phase 09 — Detailed city streets and landmarks
 
 - Adds painted crosswalks, intersection stop lines, and roadside bollards across key junctions.
