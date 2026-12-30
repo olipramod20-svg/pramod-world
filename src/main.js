@@ -910,6 +910,15 @@ function update(dt) {
   updateDust(dt);
   updateCityLife(dt);
   worldExperience.update(dt);
+  worldClockElapsed += dt;
+  if (worldClockElapsed >= 1) {
+    worldClockElapsed = 0;
+    const worldState = worldExperience.getState();
+    const hour = Math.floor(worldState.time).toString().padStart(2, '0');
+    const minute = Math.floor((worldState.time % 1) * 60).toString().padStart(2, '0');
+    const phase = worldState.time >= 6 && worldState.time < 18 ? 'DAY' : 'NIGHT';
+    worldClock.textContent = hour + ':' + minute + ' · ' + phase;
+  }
   const mapPlayer = driving ? vehicle.group.position : player.position;
   if (driving) player.position.copy(mapPlayer);
   for (let i = 0; i < missionMarkers.length; i++) {
@@ -934,6 +943,19 @@ function frame() {
 }
 frame();
 
+const weatherSelect = document.querySelector('#weather-select');
+const qualitySelect = document.querySelector('#quality-select');
+const audioToggle = document.querySelector('#audio-toggle');
+const worldClock = document.querySelector('#world-clock');
+let worldClockElapsed = 0;
+weatherSelect.addEventListener('change', () => worldExperience.setWeather(weatherSelect.value));
+qualitySelect.addEventListener('change', () => worldExperience.setQuality(qualitySelect.value));
+audioToggle.addEventListener('click', () => {
+  const enabled = audioToggle.dataset.enabled !== 'true';
+  audioToggle.dataset.enabled = String(enabled);
+  audioToggle.textContent = enabled ? 'AMBIENCE: ON' : 'AMBIENCE: OFF';
+  worldExperience.enableAudio(enabled);
+});
 updateMissionHud();
 updateMiniMap();
 setTimeout(() => loading.classList.add('done'), 700);
