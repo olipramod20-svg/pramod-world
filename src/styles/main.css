@@ -1,0 +1,126 @@
+:root {
+  color-scheme: dark;
+  font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: #101820;
+  color: #f2f5f7;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#game-root {
+  width: 100%;
+  height: 100%;
+  min-height: 100%;
+  margin: 0;
+  overflow: hidden;
+}
+
+body {
+  background: #101820;
+}
+
+#game-root {
+  position: relative;
+  isolation: isolate;
+}
+
+#game-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  outline: none;
+}
+
+#boot-screen {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  background: #101820;
+  transition: opacity 700ms ease, visibility 700ms ease;
+}
+
+.boot-brand {
+  font-size: clamp(26px, 5vw, 54px);
+  font-weight: 800;
+  letter-spacing: 0.16em;
+}
+
+.boot-subtitle {
+  color: #aebdc5;
+  font-size: 13px;
+  letter-spacing: 0.12em;
+}
+
+.boot-track {
+  width: min(280px, 65vw);
+  height: 3px;
+  overflow: hidden;
+  background: #34434c;
+}
+
+.boot-progress {
+  width: 45%;
+  height: 100%;
+  background: #d8b47b;
+  animation: boot-progress 1.6s ease-in-out infinite alternate;
+}
+
+@keyframes boot-progress {
+  from { transform: translateX(-10%); }
+  to { transform: translateX(135%); }
+}
+
+.boot-screen-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.fatal-error {
+  position: relative;
+  z-index: 10;
+  display: grid;
+  min-height: 100%;
+  place-content: center;
+  justify-items: center;
+  gap: 12px;
+  padding: 24px;
+  text-align: center;
+}
+
+.fatal-error h1 {
+  letter-spacing: 0.12em;
+}
+
+.fatal-error p {
+  color: #c0cbd0;
+}
+
+.error-detail {
+  max-width: 600px;
+  overflow-wrap: anywhere;
+}
+
+.fatal-error button {
+  margin-top: 12px;
+  padding: 12px 26px;
+  border: 0;
+  border-radius: 5px;
+  background: #d8b47b;
+  color: #101820;
+  font-weight: 700;
+  cursor: pointer;
+}
