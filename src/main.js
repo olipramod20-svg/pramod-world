@@ -558,7 +558,6 @@ function updateVehicle(dt) {
   for (const wheel of vehicle.wheels) wheel.rotation.x -= vehicleSpeed * dt / 0.43;
   for (const wheel of vehicle.frontWheels) {
     wheel.rotation.y = -vehicleSteer * 0.42;
-    wheel.rotation.z = Math.PI / 2;
   }
   if (Math.abs(vehicleSpeed) > 8) {
     dustClock += dt;
