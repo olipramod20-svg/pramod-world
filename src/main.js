@@ -223,6 +223,185 @@ function buildVehicle() {
   return { group: car, wheels, frontWheels };
 }
 const vehicle = buildVehicle();
+
+const trafficCars = [];
+const trafficSignals = [];
+const trafficBodyMaterials = [0xc44f3f, 0xd6b45c, 0x536f9a, 0x7c8588, 0x527c69]
+  .map(color => material(color, 0.48, 0.42));
+const trafficTyre = material(0x14191d, 0.86, 0.05);
+const trafficGlass = material(0x1c303a, 0.25, 0.5);
+
+function makeTrafficCar(colorIndex, axis, lane, direction, progress, speed) {
+  const car = new THREE.Group();
+  const paint = trafficBodyMaterials[colorIndex % trafficBodyMaterials.length];
+  boxAt(car, 0, 0.62, 0, 1.72, 0.58, 3.45, paint);
+  boxAt(car, 0, 1.08, -0.18, 1.48, 0.62, 1.72, paint);
+  boxAt(car, 0, 1.12, -0.18, 1.34, 0.46, 1.57, trafficGlass, false);
+  for (const side of [-1, 1]) {
+    boxAt(car, side * 0.7, 0.82, -1.76, 0.2, 0.16, 0.06,
+      new THREE.MeshStandardMaterial({ color: 0xffe5a8, emissive: 0xffc56b, emissiveIntensity: 0.65 }), false);
+    boxAt(car, side * 0.7, 0.82, 1.76, 0.2, 0.16, 0.06,
+      new THREE.MeshStandardMaterial({ color: 0x9c1d20, emissive: 0x641015, emissiveIntensity: 0.55 }), false);
+  }
+  const wheels = [];
+  for (const x of [-0.88, 0.88]) {
+    for (const z of [-1.08, 1.08]) {
+      const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.18, 12), trafficTyre);
+      wheel.rotation.z = Math.PI / 2;
+      wheel.position.set(x, 0.36, z);
+      car.add(wheel);
+      wheels.push(wheel);
+    }
+  }
+  car.rotation.y = axis === 'x'
+    ? (direction > 0 ? -Math.PI / 2 : Math.PI / 2)
+    : (direction > 0 ? Math.PI : 0);
+  const state = { group: car, wheels, axis, lane, direction, progress, speed, currentSpeed: speed };
+  placeTrafficCar(state);
+  scene.add(car);
+  trafficCars.push(state);
+}
+
+function placeTrafficCar(state) {
+  if (state.axis === 'x') state.group.position.set(state.progress, 0, state.lane);
+  else state.group.position.set(state.lane, 0, state.progress);
+}
+
+function createTrafficSignal(x, z) {
+  const poleMat = material(0x333d43, 0.8, 0.25);
+  const housingMat = material(0x182329, 0.7, 0.2);
+  const redMat = new THREE.MeshStandardMaterial({ color: 0x55191b, emissive: 0x140000 });
+  const yellowMat = new THREE.MeshStandardMaterial({ color: 0x58451b, emissive: 0x120900 });
+  const greenMat = new THREE.MeshStandardMaterial({ color: 0x17482d, emissive: 0x001407 });
+  const signal = new THREE.Group();
+  signal.position.set(x, 0, z);
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.12, 5.2, 8), poleMat);
+  pole.position.y = 2.6;
+  signal.add(pole);
+  boxAt(signal, 0, 4.9, 0, 0.62, 1.72, 0.5, housingMat);
+  const lamps = [];
+  for (const [i, mat] of [[0, redMat], [1, yellowMat], [2, greenMat]]) {
+    const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.17, 12, 10), mat);
+    lamp.position.set(0, 5.42 - i * 0.5, 0.27);
+    signal.add(lamp);
+    lamps.push(lamp);
+  }
+  scene.add(signal);
+  trafficSignals.push({ lamps, redMat, yellowMat, greenMat, axis: Math.abs(x) >= Math.abs(z) ? 'z' : 'x' });
+}
+
+function createPedestrian(x, z, axis, direction, segmentStart, segmentEnd, pace, tint) {
+  const person = new THREE.Group();
+  const outfit = material(tint, 0.92, 0.02);
+  const limb = material(0x303c43, 0.92, 0.02);
+  const headMaterial = material(0x9c7358, 0.9, 0.01);
+  const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.2, 0.52, 4, 8), outfit);
+  torso.position.y = 1.12;
+  person.add(torso);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 10), headMaterial);
+  head.position.y = 1.62;
+  person.add(head);
+  const legs = [];
+  for (const side of [-1, 1]) {
+    const leg = new THREE.Group();
+    leg.position.set(side * 0.11, 0.79, 0);
+    const shin = new THREE.Mesh(new THREE.CapsuleGeometry(0.075, 0.42, 3, 7), limb);
+    shin.position.y = -0.28;
+    leg.add(shin);
+    person.add(leg);
+    legs.push(leg);
+  }
+  person.position.set(x, 0, z);
+  scene.add(person);
+  return { group: person, axis, direction, segmentStart, segmentEnd,
+    progress: segmentStart + Math.random() * (segmentEnd - segmentStart), pace, legs, phase: Math.random() * 6.28 };
+}
+
+const pedestrians = [];
+for (let i = 0; i < 30; i++) {
+  const roadIndex = Math.floor(random() * 11) - 5;
+  const laneSide = random() > 0.5 ? 1 : -1;
+  const axis = random() > 0.5 ? 'x' : 'z';
+  const direction = random() > 0.5 ? 1 : -1;
+  const blockIndex = Math.floor(random() * 12) - 6;
+  const segmentStart = blockIndex * step - block / 2 + 2;
+  const segmentEnd = segmentStart + block - 4;
+  const offset = roadIndex * step + laneSide * 8.9;
+  const tint = [0x394c5e, 0x765044, 0x536d55, 0x8a795e, 0x4b4c69][i % 5];
+  const walker = axis === 'x'
+    ? createPedestrian(segmentStart, offset, axis, direction, segmentStart, segmentEnd, 0.85 + random() * 0.55, tint)
+    : createPedestrian(offset, segmentStart, axis, direction, segmentStart, segmentEnd, 0.85 + random() * 0.55, tint);
+  pedestrians.push(walker);
+}
+
+for (let road = -5; road <= 5; road += 2) {
+  for (const side of [-1, 1]) {
+    for (const direction of [-1, 1]) {
+      for (let n = 0; n < 2; n++) {
+        const axis = road % 2 === 0 ? 'x' : 'z';
+        const lane = road * step + side * 2.55;
+        const progress = -300 + n * 300 + random() * 75;
+        makeTrafficCar(Math.floor(random() * 5), axis, lane, direction, progress, 7 + random() * 5);
+      }
+    }
+  }
+}
+
+for (const [x, z] of [[-47, -47], [0, 0], [47, 47], [-94, 47], [94, -47]]) {
+  createTrafficSignal(x + 8.8, z - 8.8);
+}
+
+let trafficClock = 0;
+function updateCityLife(dt) {
+  trafficClock += dt;
+  const cycle = trafficClock % 24;
+  const horizontalGreen = cycle < 10;
+  const verticalGreen = cycle >= 12 && cycle < 22;
+  for (const signal of trafficSignals) {
+    const green = signal.axis === 'x' ? horizontalGreen : verticalGreen;
+    const yellow = (cycle >= 10 && cycle < 12) || (cycle >= 22);
+    signal.lamps[0].material = signal.redMat;
+    signal.lamps[1].material = signal.yellowMat;
+    signal.lamps[2].material = signal.greenMat;
+    signal.redMat.emissiveIntensity = green || yellow ? 0.08 : 1.4;
+    signal.yellowMat.emissiveIntensity = yellow ? 1.2 : 0.04;
+    signal.greenMat.emissiveIntensity = green ? 1.25 : 0.04;
+  }
+
+  for (const car of trafficCars) {
+    const nearest = Math.round(car.progress / step) * step;
+    let distance = car.direction > 0 ? nearest - car.progress : car.progress - nearest;
+    if (distance < -1) distance += step;
+    const green = car.axis === 'x' ? horizontalGreen : verticalGreen;
+    const shouldStop = !green && distance >= 0 && distance < 8;
+    car.currentSpeed = THREE.MathUtils.damp(car.currentSpeed, shouldStop ? 0 : car.speed, shouldStop ? 5 : 1.8, dt);
+    car.progress += car.currentSpeed * car.direction * dt;
+    if (car.progress > 325) car.progress = -325;
+    if (car.progress < -325) car.progress = 325;
+    placeTrafficCar(car);
+    for (const wheel of car.wheels) wheel.rotation.x += car.currentSpeed * dt / 0.32;
+  }
+
+  for (const walker of pedestrians) {
+    walker.progress += walker.pace * walker.direction * dt;
+    if (walker.progress > walker.segmentEnd) {
+      walker.progress = walker.segmentEnd;
+      walker.direction = -1;
+    } else if (walker.progress < walker.segmentStart) {
+      walker.progress = walker.segmentStart;
+      walker.direction = 1;
+    }
+    if (walker.axis === 'x') walker.group.position.x = walker.progress;
+    else walker.group.position.z = walker.progress;
+    walker.group.rotation.y = walker.axis === 'x'
+      ? (walker.direction > 0 ? -Math.PI / 2 : Math.PI / 2)
+      : (walker.direction > 0 ? Math.PI : 0);
+    const stride = Math.sin(trafficClock * 6 * walker.pace + walker.phase) * 0.42;
+    walker.legs[0].rotation.x = stride;
+    walker.legs[1].rotation.x = -stride;
+  }
+}
+
 let driving = false;
 let vehicleSpeed = 0;
 let vehicleSteer = 0;
@@ -585,6 +764,7 @@ function update(dt) {
   document.querySelector('#vehicle-hud').classList.remove('active');
   }
   updateDust(dt);
+  updateCityLife(dt);
 
   if (toastTimer > 0) {
     toastTimer -= dt;

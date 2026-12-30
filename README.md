@@ -2,16 +2,15 @@
 
 A browser-based 3D open-world prototype built with Three.js and Vite.
 
-## Phase 03 — Vehicles and environmental polish
+## Phase 04 — Living city simulation
 
-- A drivable sports coupe with a third-person chase camera, steering, acceleration, reverse, braking, and optional sprint boost.
-- Enter and exit the vehicle with E when standing nearby.
-- Speed HUD in kilometres per hour and basic vehicle/building collision.
-- Procedural asphalt, sidewalk, ground, and grass textures generated locally with CanvasTexture.
-- Grass islands around selected street trees, improved surface variation, and soft dust particles emitted while driving.
-- Retains the Phase 02 character, jump, walking, sprinting, interaction point, and building collision.
+- Adds a procedural stream of traffic cars travelling along the city grid.
+- Traffic signals cycle through red, yellow, and green phases; ambient vehicles slow and wait at intersections.
+- Adds 30 lightweight pedestrian characters walking along sidewalk segments with animated legs and turning at the ends of their routes.
+- Adds a small city-activity HUD indicator.
+- Retains the drivable player car, dust, textured roads and ground, third-person character, and exploration interaction.
 
-The character model remains an optional online asset with a built-in fallback. All new surface textures and vehicle geometry are generated in the game; no external texture pack is required.
+Traffic and pedestrians are lightweight procedural game entities, not real-world traffic simulation. The optional player character model remains an online asset with a built-in fallback.
 
 ## Run
 
@@ -21,7 +20,7 @@ The character model remains an optional online asset with a built-in fallback. A
 
 ## Controls
 
-- W/A/S/D — walk or steer the vehicle
+- W/A/S/D — walk or steer the player car
 - Shift — sprint on foot / vehicle boost
 - Space — jump on foot / handbrake in vehicle
 - Mouse — look (click the game first)
@@ -33,7 +32,7 @@ The character model remains an optional online asset with a built-in fallback. A
 - Phase 01: procedural city and third-person foundation.
 - Phase 02: character, movement, collision, and first interaction.
 - Phase 03: drivable vehicle and environmental polish.
-- Phase 04: traffic, pedestrians, and city AI.
+- Phase 04: traffic, pedestrians, signals, and city ambience.
 - Phase 05: missions, map, progression, and saves.
 - Phase 06: audio, weather, day/night, and performance polish.
 

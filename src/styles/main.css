@@ -80,3 +80,16 @@ kbd {
   .vehicle-hud { right: 20px; bottom: 7rem; min-width: 120px; }
   .keys { max-width: 230px; }
 }
+
+.city-life {
+  position: absolute; top: 92px; right: 4vw; display: flex; align-items: center; gap: 8px;
+  padding: 9px 12px; background: #07111dbb; border: 1px solid #ffffff26;
+  color: #c4d2d8; font: 9px 'DM Mono', monospace; letter-spacing: 1px;
+  backdrop-filter: blur(8px); pointer-events: none;
+}
+.city-life b { color: #f0d4a0; font-weight: 500; }
+.city-life i { width: 1px; height: 12px; background: #ffffff42; margin: 0 3px; }
+.city-dot { width: 6px; height: 6px; border-radius: 50%; background: #82d5a5; box-shadow: 0 0 8px #82d5a5; }
+@media (max-width: 700px) {
+  .city-life { top: 82px; right: 20px; font-size: 8px; gap: 5px; }
+}
