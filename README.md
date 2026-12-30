@@ -2,7 +2,7 @@
 
 A browser-based 3D open-world prototype built with Three.js and Vite.
 
-## Phase 05 — Missions, map, progression and saves
+## Phase 06 — Dynamic world environment (in progress)\n\n- Adds a continuous 24-hour day/night cycle, gradient sky dome, sun and moon, and procedural stars.\n- Adds selectable clear, cloudy, rain, storm, and mist weather presets.\n- Adds animated cloud layers, local rain particle field, ground mist, and storm lightning flashes.\n- Adds procedural streetlight pools and vehicle headlight beams for nighttime atmosphere.\n- Adds generated ambient wind and rain audio using Web Audio after explicit user activation.\n- Adds low, medium, and high graphics presets.\n- Environment systems are procedural effects, not photorealistic meteorology or recorded real-world audio.\n\n## Phase 05 — Missions, map, progression and saves
 
 - Adds a three-stop City Discovery Tour with glowing world markers and checkpoint interactions.
 - Adds four discoverable city locations; each first discovery grants 50 city credits.
@@ -43,6 +43,6 @@ Traffic and pedestrians are lightweight procedural game entities, not a real-wor
 - Phase 03: drivable vehicle and environmental polish.
 - Phase 04: traffic, pedestrians, signals, and city ambience.
 - Phase 05: missions, map, progression, and saves. (Implemented)
-- Phase 06: audio, weather, day/night, and performance polish. (Next)
+- Phase 06: dynamic sky, time, weather, lighting, ambience, and quality controls. (In progress)
 
 Original game prototype; no GTA assets or trademarks are used.

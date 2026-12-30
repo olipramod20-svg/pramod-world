@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { createWorldExperience } from './world-experience.js';
 import './styles/main.css';
 
 const root = document.querySelector('#game-root');
@@ -33,6 +34,7 @@ sun.shadow.camera.right = 120;
 sun.shadow.camera.top = 120;
 sun.shadow.camera.bottom = -120;
 scene.add(sun);
+const hemisphere = scene.children.find(item => item.isHemisphereLight);
 
 const material = (color, roughness = 0.8, metalness = 0.05) =>
   new THREE.MeshStandardMaterial({ color, roughness, metalness });
@@ -223,6 +225,7 @@ function buildVehicle() {
   return { group: car, wheels, frontWheels };
 }
 const vehicle = buildVehicle();
+
 
 const trafficCars = [];
 const trafficSignals = [];
@@ -510,6 +513,7 @@ function updateVehicle(dt) {
 // Player root remains separate from the visual model so movement and collisions stay predictable.
 const player = new THREE.Group();
 scene.add(player);
+
 player.position.set(0, 0, 0);
 
 const fallback = new THREE.Group();
@@ -905,6 +909,7 @@ function update(dt) {
   }
   updateDust(dt);
   updateCityLife(dt);
+  worldExperience.update(dt);
   const mapPlayer = driving ? vehicle.group.position : player.position;
   if (driving) player.position.copy(mapPlayer);
   for (let i = 0; i < missionMarkers.length; i++) {

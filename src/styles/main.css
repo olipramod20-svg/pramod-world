@@ -103,3 +103,11 @@ kbd {
 .map-panel { position:absolute; right:4vw; top:235px; width:196px; padding:9px; display:grid; justify-items:center; gap:6px; background:#09131dcc; border:1px solid #ffffff26; backdrop-filter:blur(10px); }
 .map-panel canvas { width:180px; height:180px; border:1px solid #ffffff26; }
 @media(max-width:700px) { .progress-hud { right:20px; top:145px; min-width:120px; } .map-panel { right:20px; top:230px; width:150px; } .map-panel canvas { width:134px; height:134px; } .mission { width:220px; } }
+
+.world-panel{position:absolute;left:4vw;top:340px;width:285px;padding:12px 14px;background:#09131dcc;border:1px solid #ffffff26;backdrop-filter:blur(10px);display:grid;gap:9px;z-index:2}
+.world-panel>label,.world-panel>small{font:8px 'DM Mono',monospace;letter-spacing:1.2px;color:#c8d4dc}
+.world-controls{display:flex;gap:6px;flex-wrap:wrap}
+.world-controls select,.world-controls button{background:#142331;color:#e6edf0;border:1px solid #ffffff35;border-radius:3px;padding:7px 8px;font:8px 'DM Mono',monospace;letter-spacing:.5px}
+.world-controls button{cursor:pointer}
+#world-clock{color:#e9c477}
+@media(max-width:700px){.world-panel{left:20px;top:390px;width:250px}.world-controls select,.world-controls button{font-size:7px}}
