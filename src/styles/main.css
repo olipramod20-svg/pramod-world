@@ -123,3 +123,6 @@ kbd {
 .achievement-card>b{color:#e9c477;font:700 16px 'Barlow Condensed'}
 .photo-progress{position:absolute;left:4vw;bottom:118px;padding:8px 11px;background:#09131dcc;border:1px solid #d6b77f55;color:#d9e1e3;font:9px 'DM Mono',monospace;letter-spacing:.7px;pointer-events:none}
 @media(max-width:700px){.achievement-stack{right:20px;bottom:16px}.photo-progress{left:20px;bottom:112px}}
+
+/* Phase 13: saved vehicle paint selector. */
+#vehicle-paint-select{border-color:#d6b77f88;color:#f1d6a4}

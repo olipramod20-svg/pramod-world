@@ -1,5 +1,12 @@
 # PRAMOD WORLD
 
+## Phase 13 — Personal vehicle paint studio
+
+- Adds six selectable body paint finishes: Ocean Blue, Pearl White, Sunset Orange, Forest Green, Graphite, and Royal Violet.
+- Applies the selected finish to the player's vehicle body in real time.
+- Saves the selected vehicle finish with the existing browser progress, restoring it on the next visit.
+- Keeps the paint selector in the world experience panel so it works on desktop and compact layouts.
+
 ## Phase 12 — Photo expeditions and achievement progression
 
 - Adds six dedicated city photo expedition frames at distinct landmarks.

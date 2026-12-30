@@ -240,10 +240,19 @@ function buildVehicle() {
   car.add(headGlow);
   car.position.set(0, 0, 4.2);
   scene.add(car);
-  return { group: car, wheels, frontWheels, wheelPivots, brakeLamps,
+  return { group: car, paint, wheels, frontWheels, wheelPivots, brakeLamps,
     suspensionY: 0, suspensionVelocity: 0, bodyRoll: 0, bodyPitch: 0 };
 }
 const vehicle = buildVehicle();
+const VEHICLE_PAINTS = {
+  'deep-ocean': 0x173f52,
+  'pearl-white': 0xe7e8e2,
+  'sunset-orange': 0xc45c32,
+  'forest-green': 0x42664f,
+  graphite: 0x343b43,
+  'royal-violet': 0x66527f
+};
+let selectedVehiclePaint = 'deep-ocean';
 
 
 const trafficCars = [];
@@ -805,6 +814,9 @@ try {
   if (save && typeof save === 'object') {
     missionStage = THREE.MathUtils.clamp(Number(save.missionStage) || 0, 0, missionStops.length + 1);
     money = Math.max(0, Number(save.money) || 0);
+    selectedVehiclePaint = Object.prototype.hasOwnProperty.call(VEHICLE_PAINTS, save.vehiclePaint)
+      ? save.vehiclePaint : 'deep-ocean';
+    vehicle.paint.color.setHex(VEHICLE_PAINTS[selectedVehiclePaint]);
     discovered = Array.isArray(save.discovered)
       ? save.discovered.filter(name => discoverySpots.some(spot => spot.name === name)) : [];
     photoTour.restore(save.photos);
@@ -827,7 +839,7 @@ const mapContext = mapCanvas.getContext('2d');
 function saveProgress() {
   try {
     localStorage.setItem('pramod-world-save-v1', JSON.stringify({
-      missionStage, money, discovered, photos: photoTour.getProgress().captured, achievements: achievementSystem.getProgress().unlocked, player: { x: player.position.x, z: player.position.z }
+      missionStage, money, discovered, vehiclePaint: selectedVehiclePaint, photos: photoTour.getProgress().captured, achievements: achievementSystem.getProgress().unlocked, player: { x: player.position.x, z: player.position.z }
     }));
   } catch (error) {
     console.warn('Progress could not be saved in this browser.', error);
@@ -1079,6 +1091,16 @@ function update(dt) {
 }
 
 const weatherSelect = document.querySelector('#weather-select');
+const vehiclePaintSelect = document.querySelector('#vehicle-paint-select');
+vehiclePaintSelect.value = selectedVehiclePaint;
+vehiclePaintSelect.addEventListener('change', () => {
+  const paintId = vehiclePaintSelect.value;
+  if (!Object.prototype.hasOwnProperty.call(VEHICLE_PAINTS, paintId)) return;
+  selectedVehiclePaint = paintId;
+  vehicle.paint.color.setHex(VEHICLE_PAINTS[paintId]);
+  saveProgress();
+  showToast('VEHICLE STYLE SAVED  ·  ' + vehiclePaintSelect.options[vehiclePaintSelect.selectedIndex].text.toUpperCase());
+});
 const qualitySelect = document.querySelector('#quality-select');
 const audioToggle = document.querySelector('#audio-toggle');
 const worldClock = document.querySelector('#world-clock');
