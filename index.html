@@ -11,19 +11,19 @@
     <div id="game-root">
       <div id="loading" class="loading">
         <b>PW</b>
-        <p>LOADING CITY TRAFFIC AND PEDESTRIANS</p>
+        <p>LOADING CITY MISSIONS AND MAP</p>
       </div>
       <header class="topbar">
         <div class="brand">
           <strong>PRAMOD WORLD</strong>
-          <small>OPEN WORLD // PHASE 04</small>
+          <small>OPEN WORLD // PHASE 05</small>
         </div>
         <div class="status">● CITY SIMULATION ONLINE</div>
       </header>
       <section class="mission">
         <small>CURRENT OBJECTIVE</small>
-        <h1>Explore the city</h1>
-        <p id="objective-copy">Find the street information point and discover your first location.</p>
+        <h1 id="mission-title">City discovery tour</h1>
+        <p id="objective-copy">Visit the downtown information stand and press E to begin your first city tour.</p><small id="mission-progress" class="mission-progress">MISSION AVAILABLE</small>
       </section>
       <div class="bottom">
         <div>
@@ -37,7 +37,7 @@
       </div>
       <div id="prompt" class="prompt">CLICK TO CAPTURE MOUSE · ESC TO RELEASE</div>
       <div id="interact-hint" class="interact-hint">PRESS <kbd>E</kbd> TO EXPLORE LOCATION</div>
-      <div class="city-life"><span class="city-dot"></span> LIVE TRAFFIC <b>56</b> <i></i> PEDESTRIANS <b>30</b></div>
+      <aside class="progress-hud"><span>CITY CREDITS</span><b>$<strong id="money-value">0000</strong></b><small>AUTO-SAVED</small></aside><section class="map-panel"><small> CITY MAP </small><canvas id="mini-map" width="180" height="180"></canvas><small>YOU · DISCOVERIES · TARGET</small></section><div class="city-life"><span class="city-dot"></span> LIVE TRAFFIC <b>56</b> <i></i> PEDESTRIANS <b>30</b></div>
       <div id="vehicle-hud" class="vehicle-hud"><small>VEHICLE SPEED</small><strong id="speed-value">000</strong><span>KM/H</span><small class="vehicle-exit">E · EXIT VEHICLE</small></div>
       <div id="toast" class="toast" role="status" aria-live="polite"></div>
     </div>

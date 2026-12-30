@@ -93,3 +93,13 @@ kbd {
 @media (max-width: 700px) {
   .city-life { top: 82px; right: 20px; font-size: 8px; gap: 5px; }
 }
+
+.mission-progress { display:block; margin-top:12px; color:#8de0b2; font:9px 'DM Mono',monospace; letter-spacing:1.2px; }
+.progress-hud { position:absolute; right:4vw; top:145px; display:grid; gap:5px; min-width:142px; padding:12px 15px; background:#09131dcc; border:1px solid #ffffff26; backdrop-filter:blur(10px); }
+.progress-hud span,.progress-hud small,.map-panel>small { color:#aebdc5; font:8px 'DM Mono',monospace; letter-spacing:1px; }
+.progress-hud b { color:#e9c477; font:700 24px 'Barlow Condensed'; }
+.progress-hud strong { font:inherit; }
+.progress-hud small { color:#8de0b2; }
+.map-panel { position:absolute; right:4vw; top:235px; width:196px; padding:9px; display:grid; justify-items:center; gap:6px; background:#09131dcc; border:1px solid #ffffff26; backdrop-filter:blur(10px); }
+.map-panel canvas { width:180px; height:180px; border:1px solid #ffffff26; }
+@media(max-width:700px) { .progress-hud { right:20px; top:145px; min-width:120px; } .map-panel { right:20px; top:230px; width:150px; } .map-panel canvas { width:134px; height:134px; } .mission { width:220px; } }

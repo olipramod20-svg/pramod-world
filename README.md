@@ -2,6 +2,15 @@
 
 A browser-based 3D open-world prototype built with Three.js and Vite.
 
+## Phase 05 — Missions, map, progression and saves
+
+- Adds a three-stop City Discovery Tour with glowing world markers and checkpoint interactions.
+- Adds four discoverable city locations; each first discovery grants 50 city credits.
+- Completing the tour grants a 350-credit bonus.
+- Adds a live minimap showing the player, discovery points and active mission target.
+- Adds mission progress and credits HUD, with automatic browser localStorage saves and resume support.
+- Mission content is exploration-focused; no combat or weapon mechanics.
+
 ## Phase 04 — Living city simulation
 
 - Adds 56 procedural traffic cars distributed across horizontal and vertical city roads.
@@ -33,7 +42,7 @@ Traffic and pedestrians are lightweight procedural game entities, not a real-wor
 - Phase 02: character, movement, collision, and first interaction.
 - Phase 03: drivable vehicle and environmental polish.
 - Phase 04: traffic, pedestrians, signals, and city ambience.
-- Phase 05: missions, map, progression, and saves.
-- Phase 06: audio, weather, day/night, and performance polish.
+- Phase 05: missions, map, progression, and saves. (Implemented)
+- Phase 06: audio, weather, day/night, and performance polish. (Next)
 
 Original game prototype; no GTA assets or trademarks are used.

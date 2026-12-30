@@ -669,6 +669,124 @@ function showToast(message) {
   toastTimer = 2.8;
 }
 
+
+const missionStops = [
+  { name: 'RIVERSIDE PROMENADE', x: 47, z: 0, detail: 'Visit the riverside promenade.' },
+  { name: 'CENTRAL PLAZA', x: 94, z: 47, detail: 'Find the central plaza.' },
+  { name: 'GARDEN DISTRICT', x: -47, z: 94, detail: 'Finish at the garden district.' }
+];
+const missionMarkers = missionStops.map((stop, index) => {
+  const group = new THREE.Group();
+  group.position.set(stop.x, 0.18, stop.z);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(2.1, 0.13, 8, 28),
+    new THREE.MeshStandardMaterial({ color: 0xe9c477, emissive: 0x80501b, emissiveIntensity: 0.7 }));
+  ring.rotation.x = -Math.PI / 2;
+  group.add(ring);
+  const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.16, 3.8, 8, 1, true),
+    new THREE.MeshBasicMaterial({ color: 0xe9c477, transparent: true, opacity: 0.24 }));
+  beam.position.y = 2;
+  group.add(beam);
+  group.visible = false;
+  scene.add(group);
+  return group;
+});
+const discoverySpots = [
+  { name: 'DOWNTOWN INFO POINT', x: 9.4, z: -2.8 },
+  ...missionStops
+];
+let missionStage = 0;
+let money = 0;
+let discovered = [];
+let savedAt = 0;
+try {
+  const save = JSON.parse(localStorage.getItem('pramod-world-save-v1') || 'null');
+  if (save && typeof save === 'object') {
+    missionStage = THREE.MathUtils.clamp(Number(save.missionStage) || 0, 0, missionStops.length + 1);
+    money = Math.max(0, Number(save.money) || 0);
+    discovered = Array.isArray(save.discovered)
+      ? save.discovered.filter(name => discoverySpots.some(spot => spot.name === name)) : [];
+    if (save.player && Number.isFinite(save.player.x) && Number.isFinite(save.player.z)) {
+      player.position.set(THREE.MathUtils.clamp(save.player.x, -320, 320), 0,
+        THREE.MathUtils.clamp(save.player.z, -320, 320));
+      if (collidesAt(player.position.x, player.position.z)) player.position.set(0, 0, 0);
+    }
+  }
+} catch (error) {
+  console.warn('Save data could not be loaded; starting a fresh city visit.', error);
+}
+const missionTitle = document.querySelector('#mission-title');
+const missionCopy = document.querySelector('#objective-copy');
+const missionProgress = document.querySelector('#mission-progress');
+const moneyHud = document.querySelector('#money-value');
+const mapCanvas = document.querySelector('#mini-map');
+const mapContext = mapCanvas.getContext('2d');
+function saveProgress() {
+  try {
+    localStorage.setItem('pramod-world-save-v1', JSON.stringify({
+      missionStage, money, discovered, player: { x: player.position.x, z: player.position.z }
+    }));
+  } catch (error) {
+    console.warn('Progress could not be saved in this browser.', error);
+  }
+}
+function updateMissionHud() {
+  moneyHud.textContent = String(money).padStart(4, '0');
+  const active = missionStage > 0 && missionStage <= missionStops.length;
+  if (missionStage === 0) {
+    missionTitle.textContent = 'City discovery tour';
+    missionCopy.textContent = 'Visit the downtown information stand and press E to begin your first city tour.';
+    missionProgress.textContent = 'MISSION AVAILABLE';
+  } else if (active) {
+    const stop = missionStops[missionStage - 1];
+    missionTitle.textContent = 'City discovery tour';
+    missionCopy.textContent = stop.detail + ' Reach the gold marker and press E.';
+    missionProgress.textContent = 'STOP ' + missionStage + ' / ' + missionStops.length;
+  } else {
+    missionTitle.textContent = 'City discovery tour';
+    missionCopy.textContent = 'Tour complete! Explore the city and discover the remaining locations.';
+    missionProgress.textContent = 'MISSION COMPLETE';
+  }
+  missionMarkers.forEach((marker, index) => { marker.visible = active && index === missionStage - 1; });
+}
+function discoverLocation(spot) {
+  if (discovered.includes(spot.name)) return false;
+  discovered.push(spot.name);
+  money += 50;
+  showToast('LOCATION DISCOVERED  ·  +$50');
+  saveProgress();
+  updateMissionHud();
+  return true;
+}
+function updateMiniMap() {
+  if (!mapContext) return;
+  const ctx = mapContext, w = mapCanvas.width, h = mapCanvas.height;
+  ctx.clearRect(0, 0, w, h);
+  ctx.fillStyle = 'rgba(7,16,25,.88)';
+  ctx.fillRect(0, 0, w, h);
+  ctx.strokeStyle = 'rgba(196,210,216,.16)';
+  ctx.lineWidth = 1;
+  for (let i = -3; i <= 3; i++) {
+    const p = w / 2 + i * 14.1;
+    ctx.beginPath(); ctx.moveTo(p, 0); ctx.lineTo(p, h); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, p); ctx.lineTo(w, p); ctx.stroke();
+  }
+  const px = w / 2 + player.position.x * 0.30;
+  const py = h / 2 + player.position.z * 0.30;
+  ctx.fillStyle = '#d9bd84';
+  for (const spot of discoverySpots) {
+    const x = w / 2 + spot.x * 0.30, y = h / 2 + spot.z * 0.30;
+    ctx.beginPath(); ctx.arc(x, y, discovered.includes(spot.name) ? 2 : 3, 0, Math.PI * 2); ctx.fill();
+  }
+  if (missionStage > 0 && missionStage <= missionStops.length) {
+    const stop = missionStops[missionStage - 1];
+    ctx.strokeStyle = '#f0c477'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(w / 2 + stop.x * 0.30, h / 2 + stop.z * 0.30, 5, 0, Math.PI * 2); ctx.stroke();
+  }
+  ctx.save(); ctx.translate(px, py); ctx.rotate(-yaw);
+  ctx.fillStyle = '#8de0b2'; ctx.beginPath(); ctx.moveTo(0, -6); ctx.lineTo(4, 5); ctx.lineTo(0, 3); ctx.lineTo(-4, 5); ctx.closePath(); ctx.fill();
+  ctx.restore();
+}
+
 function interact() {
   if (driving) {
     toggleVehicle();
@@ -681,11 +799,34 @@ function interact() {
   const distance = player.position.distanceTo(interactionPoint);
   if (distance < 3.4) {
     hasVisitedStand = true;
-    objective.textContent = 'Street information point discovered. Keep exploring the downtown district.';
-    showToast('LOCATION DISCOVERED  ·  DOWNTOWN INFO POINT');
-  } else {
-    showToast('NO INTERACTION NEARBY');
+    discoverLocation(discoverySpots[0]);
+    if (missionStage === 0) {
+      missionStage = 1;
+      showToast('MISSION STARTED  ·  CITY DISCOVERY TOUR');
+      updateMissionHud();
+      saveProgress();
+    } else {
+      showToast('DOWNTOWN INFO POINT');
+    }
+    return;
   }
+  if (missionStage > 0 && missionStage <= missionStops.length) {
+    const stop = missionStops[missionStage - 1];
+    if (player.position.distanceTo(new THREE.Vector3(stop.x, 0, stop.z)) < 5.2) {
+      discoverLocation(stop);
+      missionStage++;
+      if (missionStage > missionStops.length) {
+        money += 350;
+        showToast('TOUR COMPLETE  ·  $350 BONUS');
+      } else {
+        showToast('CHECKPOINT COMPLETE');
+      }
+      updateMissionHud();
+      saveProgress();
+      return;
+    }
+  }
+  showToast('NO INTERACTION NEARBY');
 }
 
 function update(dt) {
@@ -764,6 +905,15 @@ function update(dt) {
   }
   updateDust(dt);
   updateCityLife(dt);
+  const mapPlayer = driving ? vehicle.group.position : player.position;
+  if (driving) player.position.copy(mapPlayer);
+  for (let i = 0; i < missionMarkers.length; i++) {
+    const marker = missionMarkers[i];
+    if (marker.visible) marker.position.y = 0.18 + Math.sin(performance.now() * 0.0025) * 0.22;
+  }
+  savedAt += dt;
+  if (savedAt >= 8) { saveProgress(); savedAt = 0; }
+  updateMiniMap();
 
   if (toastTimer > 0) {
     toastTimer -= dt;
@@ -779,6 +929,8 @@ function frame() {
 }
 frame();
 
+updateMissionHud();
+updateMiniMap();
 setTimeout(() => loading.classList.add('done'), 700);
 window.addEventListener('resize', () => {
   camera.aspect = innerWidth / innerHeight;
