@@ -949,14 +949,6 @@ function update(dt) {
   }
 }
 
-function frame() {
-  requestAnimationFrame(frame);
-  const dt = Math.min(clock.getDelta(), 0.04);
-  update(dt);
-  renderer.render(scene, camera);
-}
-frame();
-
 const weatherSelect = document.querySelector('#weather-select');
 const qualitySelect = document.querySelector('#quality-select');
 const audioToggle = document.querySelector('#audio-toggle');
@@ -970,6 +962,15 @@ audioToggle.addEventListener('click', () => {
   audioToggle.textContent = enabled ? 'AMBIENCE: ON' : 'AMBIENCE: OFF';
   worldExperience.enableAudio(enabled);
 });
+
+function frame() {
+  requestAnimationFrame(frame);
+  const dt = Math.min(clock.getDelta(), 0.04);
+  update(dt);
+  renderer.render(scene, camera);
+}
+frame();
+
 updateMissionHud();
 updateMiniMap();
 setTimeout(() => loading.classList.add('done'), 700);
