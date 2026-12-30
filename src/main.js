@@ -4,6 +4,7 @@ import { createWorldExperience } from './world-experience.js';
 import { createWorldDetails } from './world-details.js';
 import { createRainImpacts } from './rain-impacts.js';
 import { createCharacterSystems, tuneRiggedCharacter } from './character-systems.js';
+import { createCityDetails } from './city-details.js';
 import './styles/main.css';
 
 const root = document.querySelector('#game-root');
@@ -744,6 +745,7 @@ const worldExperience = createWorldExperience({
 const worldDetails = createWorldDetails({ scene, player, vehicle });
 const rainImpacts = createRainImpacts({ scene });
 const characterSystems = createCharacterSystems({ scene });
+const cityDetails = createCityDetails({ scene });
 
 
 
@@ -1000,6 +1002,7 @@ function update(dt) {
   worldDetails.update(dt, environmentState);
   rainImpacts.update(dt, environmentState, player.visible ? player.position : vehicle.group.position);
   characterSystems.update(dt, environmentState, player.position);
+  cityDetails.update(dt, environmentState);
   worldClockElapsed += dt;
   if (worldClockElapsed >= 1) {
     worldClockElapsed = 0;
@@ -1052,6 +1055,7 @@ updateMiniMap();
 setTimeout(() => loading.classList.add('done'), 700);
 window.addEventListener('beforeunload', () => {
   characterSystems.dispose();
+  cityDetails.dispose();
   rainImpacts.dispose();
   worldDetails.dispose();
   worldExperience.dispose();

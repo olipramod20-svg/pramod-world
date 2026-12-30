@@ -1,5 +1,15 @@
 # PRAMOD WORLD
 
+## Phase 09 — Detailed city streets and landmarks
+
+- Adds painted crosswalks, intersection stop lines, and roadside bollards across key junctions.
+- Adds animated streetlights that respond to the existing day/night cycle and weather.
+- Adds street-facing shopfronts with illuminated signs, display windows, and visible interior props.
+- Adds a decorative city service-stop landmark with canopy, pumps, and signage.
+- Adds district direction signs and additional curbside detail.
+- Keeps these landmarks as exploration scenery; no real-world fuel-use mechanic is included.
+
+
 ## Phase 08 — Advanced vehicle handling and visual response
 
 - Adds spring-damped suspension movement and subtle wheel travel over the road.
