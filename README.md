@@ -4,13 +4,13 @@ A browser-based 3D open-world prototype built with Three.js and Vite.
 
 ## Phase 04 — Living city simulation
 
-- Adds a procedural stream of traffic cars travelling along the city grid.
+- Adds 56 procedural traffic cars distributed across horizontal and vertical city roads.
 - Traffic signals cycle through red, yellow, and green phases; ambient vehicles slow and wait at intersections.
 - Adds 30 lightweight pedestrian characters walking along sidewalk segments with animated legs and turning at the ends of their routes.
 - Adds a small city-activity HUD indicator.
 - Retains the drivable player car, dust, textured roads and ground, third-person character, and exploration interaction.
 
-Traffic and pedestrians are lightweight procedural game entities, not real-world traffic simulation. The optional player character model remains an online asset with a built-in fallback.
+Traffic and pedestrians are lightweight procedural game entities, not a real-world traffic simulation. The optional player character model remains an online asset with a built-in fallback.
 
 ## Run
 

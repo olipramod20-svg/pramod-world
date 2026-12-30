@@ -334,13 +334,12 @@ for (let i = 0; i < 30; i++) {
   pedestrians.push(walker);
 }
 
-for (let road = -5; road <= 5; road += 2) {
-  for (const side of [-1, 1]) {
+for (const axis of ['x', 'z']) {
+  for (let road = -3; road <= 3; road++) {
     for (const direction of [-1, 1]) {
+      const lane = road * step + direction * 2.55;
       for (let n = 0; n < 2; n++) {
-        const axis = road % 2 === 0 ? 'x' : 'z';
-        const lane = road * step + side * 2.55;
-        const progress = -300 + n * 300 + random() * 75;
+        const progress = -260 + n * 300 + random() * 55;
         makeTrafficCar(Math.floor(random() * 5), axis, lane, direction, progress, 7 + random() * 5);
       }
     }
