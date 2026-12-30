@@ -6,6 +6,8 @@ import { createRainImpacts } from './rain-impacts.js';
 import { createCharacterSystems, tuneRiggedCharacter } from './character-systems.js';
 import { createCityDetails } from './city-details.js';
 import { createTransitSystem } from './transit-system.js';
+import { createPhotoTour } from './photo-tour.js';
+import { createAchievementSystem } from './achievement-system.js';
 import './styles/main.css';
 
 const root = document.querySelector('#game-root');
@@ -710,6 +712,15 @@ document.addEventListener('keydown', event => {
     grounded = false;
   }
   if (event.code === 'KeyE') interact();
+  if (event.code === 'KeyF' && !driving) {
+    const result = photoTour.capture(player.position);
+    if (result.ok) {
+      money += result.reward;
+      achievementSystem.evaluate({ discoveries: discovered.length, photos: photoTour.getProgress().captured.length, photoTotal: photoTour.getProgress().total, missionComplete: missionStage > missionStops.length });
+      updateMissionHud();
+      saveProgress();
+    }
+  }
 });
 document.addEventListener('keyup', event => keys.delete(event.code));
 window.addEventListener('blur', () => keys.clear());
@@ -748,6 +759,8 @@ const rainImpacts = createRainImpacts({ scene });
 const characterSystems = createCharacterSystems({ scene });
 const cityDetails = createCityDetails({ scene });
 const transitSystem = createTransitSystem({ scene });
+const photoTour = createPhotoTour({ scene, renderer, onToast: showToast });
+const achievementSystem = createAchievementSystem({ onToast: showToast });
 
 
 
@@ -787,6 +800,8 @@ try {
     money = Math.max(0, Number(save.money) || 0);
     discovered = Array.isArray(save.discovered)
       ? save.discovered.filter(name => discoverySpots.some(spot => spot.name === name)) : [];
+    photoTour.restore(save.photos);
+    achievementSystem.restore(save.achievements);
     if (save.player && Number.isFinite(save.player.x) && Number.isFinite(save.player.z)) {
       player.position.set(THREE.MathUtils.clamp(save.player.x, -320, 320), 0,
         THREE.MathUtils.clamp(save.player.z, -320, 320));
@@ -805,7 +820,7 @@ const mapContext = mapCanvas.getContext('2d');
 function saveProgress() {
   try {
     localStorage.setItem('pramod-world-save-v1', JSON.stringify({
-      missionStage, money, discovered, player: { x: player.position.x, z: player.position.z }
+      missionStage, money, discovered, photos: photoTour.getProgress().captured, achievements: achievementSystem.getProgress().unlocked, player: { x: player.position.x, z: player.position.z }
     }));
   } catch (error) {
     console.warn('Progress could not be saved in this browser.', error);
@@ -837,6 +852,7 @@ function discoverLocation(spot) {
   showToast('LOCATION DISCOVERED  ·  +$50');
   saveProgress();
   updateMissionHud();
+  achievementSystem.evaluate({ discoveries: discovered.length, photos: photoTour.getProgress().captured.length, photoTotal: photoTour.getProgress().total, missionComplete: missionStage > missionStops.length });
   return true;
 }
 function updateMiniMap() {
@@ -907,6 +923,11 @@ function interact() {
       saveProgress();
       return;
     }
+  }
+  const photoSpot = photoTour.getNearby(player.position);
+  if (photoSpot) {
+    showToast(photoSpot.captured ? 'PHOTO ALREADY COLLECTED  ·  ' + photoSpot.name.toUpperCase() : 'PHOTO SPOT  ·  PRESS F TO CAPTURE  ·  ' + photoSpot.name.toUpperCase());
+    return;
   }
   const landmark = cityDetails.getNearby(player.position);
   if (landmark) {
@@ -1016,6 +1037,15 @@ function update(dt) {
   characterSystems.update(dt, environmentState, player.position);
   cityDetails.update(dt, environmentState);
   transitSystem.update(dt, environmentState);
+  photoTour.update(dt);
+  achievementSystem.evaluate({
+    discoveries: discovered.length,
+    photos: photoTour.getProgress().captured.length,
+    photoTotal: photoTour.getProgress().total,
+    missionComplete: missionStage > missionStops.length,
+    transitVisited: discovered.includes('Transit Exchange'),
+    isNight: environmentState.time < 6 || environmentState.time > 19
+  });
   worldClockElapsed += dt;
   if (worldClockElapsed >= 1) {
     worldClockElapsed = 0;
@@ -1070,6 +1100,8 @@ window.addEventListener('beforeunload', () => {
   characterSystems.dispose();
   cityDetails.dispose();
   transitSystem.dispose();
+  photoTour.dispose();
+  achievementSystem.dispose();
   rainImpacts.dispose();
   worldDetails.dispose();
   worldExperience.dispose();

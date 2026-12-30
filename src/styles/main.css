@@ -111,3 +111,15 @@ kbd {
 .world-controls button{cursor:pointer}
 #world-clock{color:#e9c477}
 @media(max-width:700px){.world-panel{left:20px;top:390px;width:250px}.world-controls select,.world-controls button{font-size:7px}}
+
+/* Phase 12: achievement notifications and photo expedition HUD. */
+.achievement-stack{position:absolute;right:4vw;bottom:26px;z-index:8;display:grid;gap:9px;width:min(390px,calc(100vw - 40px));pointer-events:none}
+.achievement-card{display:grid;grid-template-columns:42px 1fr auto;align-items:center;gap:12px;padding:13px 15px;background:linear-gradient(115deg,#101e2beF,#142a35ed);border:1px solid #d6b77f66;box-shadow:0 12px 32px #0008;opacity:0;transform:translateX(24px);transition:opacity .25s,transform .25s}
+.achievement-card.visible{opacity:1;transform:translateX(0)}
+.achievement-icon{display:grid;place-items:center;width:38px;height:38px;border:1px solid #d6b77f88;border-radius:50%;color:#e9c477;font-size:22px}
+.achievement-card small{display:block;color:#d6b77f;font:8px 'DM Mono',monospace;letter-spacing:1.2px}
+.achievement-card strong{display:block;margin-top:3px;color:#f2f3ed;font:700 17px 'Barlow Condensed';letter-spacing:.6px}
+.achievement-card p{margin:3px 0 0;color:#b8c6ca;font-size:9px}
+.achievement-card>b{color:#e9c477;font:700 16px 'Barlow Condensed'}
+.photo-progress{position:absolute;left:4vw;bottom:118px;padding:8px 11px;background:#09131dcc;border:1px solid #d6b77f55;color:#d9e1e3;font:9px 'DM Mono',monospace;letter-spacing:.7px;pointer-events:none}
+@media(max-width:700px){.achievement-stack{right:20px;bottom:16px}.photo-progress{left:20px;bottom:112px}}

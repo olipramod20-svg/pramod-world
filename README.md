@@ -1,5 +1,17 @@
 # PRAMOD WORLD
 
+## Phase 12 — Photo expeditions and achievement progression
+
+- Adds six dedicated city photo expedition frames at distinct landmarks.
+- Adds an F-key photo capture flow near each frame; the current 3D canvas is exported as a PNG when browser export is available.
+- Adds six collectible photo milestones with individual city-credit rewards and saved collection progress.
+- Adds ten achievements for discovery, city tours, photo collecting, transit exploration, and nighttime exploration.
+- Achievement notifications are queued, animated, accessible through a live region, and persisted with the existing local save.
+- Adds photo landmark lighting, title boards, metallic frame details, and animated discovery rings.
+- Existing missions, vehicles, transit, traffic, weather, and exploration controls remain available.
+
+# PRAMOD WORLD
+
 ## Phase 11 — City transportation and mobility
 
 - Adds a small scheduled-feeling city bus fleet with distinct liveries, route destination boards, animated wheels, and smooth stop dwell behavior.
